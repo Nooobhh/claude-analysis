@@ -1,61 +1,62 @@
 # claude-analysis
-> Claude 使用环境检测 + 封号数据统计：检测出口 IP 与环境指纹，众包统计不同环境下的封禁情况（开源、隐私优先）
+> Check the environment you use Claude from, and crowdsource which environments get accounts banned: exit IP and device fingerprint checks, open source and privacy-first
 
-## 是什么
+Detector: <https://claude-analysis.ohaze.workers.dev> | Survey: <https://claudeban.ohaze.workers.dev> | Source: <https://github.com/Nooobhh/claude-analysis>
 
-检测站：<https://claude-analysis.ohaze.workers.dev> ｜ 问卷站：<https://claudeban.ohaze.workers.dev> ｜ 源码：<https://github.com/Nooobhh/claude-analysis>
+One repository, two sites, both with a Chinese interface:
 
-一个仓库，两个站：
+- The **detector** is the main project and is maintained for the long term. Open the page and it checks, in your browser, the network environment and device fingerprint you reach Claude with. You get a verdict in a few seconds, with no sign-up and no extension.
+- The **survey** is a side site for a limited time. It anonymously collects which environments and which kinds of use got an account banned. It may go offline once there is enough data; the detector is not affected.
 
-- **检测站**是项目主体，长期维护。打开网页就在浏览器里检测你访问 Claude 时的网络环境和设备指纹，几秒钟出结论，不用注册、不装插件。
-- **问卷站**是阶段性的附属站点，用来匿名收集「什么环境、什么用法下被封了号」。数据收集够了以后可能下线，检测站不受影响。
+**English · [简体中文](README.zh-CN.md)**
 
-## 为什么
+## Why
 
-国内用 Claude 的人最常问的是「我的环境会不会被封」。现有的检测站大多只回答「IP 干不干净」，再给一个看不出依据的分数；至于哪些因素真的和封号相关，没有人拿数据说过话。
+The question people in mainland China ask most about Claude is "will my setup get me banned?" Most checker sites only answer whether the IP is clean, then add a score with no visible basis. Nobody has used data to show which factors are actually linked to bans.
 
-这个项目想把两件事都做实：
+This project tries to do both properly:
 
-- **检测要有依据**：每一项都写明判定规则和理由，几家数据库结论不一致时并排列出来，不替你选边，也不给综合打分。
-- **结论要靠数据**：用众包问卷把「环境」和「封号结果」对上号，公开汇总统计，让大家看到哪些因素和封号有关、哪些只是心理作用。
+- **Checks with stated reasons**: every check states its rule and why. When IP databases disagree, their answers are shown side by side; the site does not pick one and gives no overall score.
+- **Conclusions from data**: a crowdsourced survey links the environment to the ban outcome, and the summary is public, so you can see which factors are related to bans and which are only a worry.
 
-代码和隐私处理全部公开，每个页面页脚的 commit 链接就是线上正在运行的代码，可以逐行核对。
+All code and privacy handling are public. The commit link in every page footer is the code running live, so you can check it line by line.
 
-## 检测站能看到什么
+## What the detector shows
 
-页面顶部是结论卡：异常 / 注意 / 正常各几项，「网络环境」「设备指纹」两项是否通过，以及「发现的问题」列表（点一下跳到对应位置）。下面分五个区：
+At the top is a verdict card: how many checks are abnormal, need attention or are normal; whether the network environment and the device fingerprint pass; and a list of problems found (click one to jump to it). Below it are five sections:
 
-- **IP 信息**：Claude 看到的出口 IP，以及地区、是否原生 IP、网络类型（家庭宽带 / 企业线路 / 机房 / 移动网络等）、ASN、运营商、位置；VPN、代理、Tor、滥用记录、风险分等风险标记。proxycheck.io 与 ipapi.is 同时查询。
-- **出口一览**：claude.ai、api.anthropic.com、国内网站、WebRTC、DNS 解析器各走哪个出口，放在一张表里对比；另外检查 Claude 是否走了代理、8 个 Anthropic 域名的出口是否一致、10 秒内出口 IP 有没有变。
-- **泄露检测**：WebRTC 每个 STUN 服务器、每个 DNS 解析器各一张卡，看有没有绕过代理暴露国内 IP 或国内解析器。可以单独重测。
-- **可用性**：到 claude.ai 和 api.anthropic.com 的延迟，以及 Claude 官方服务状态。可以单独重测。
-- **环境指纹**：系统时区、浏览器语言、区域格式、中文字体、国产浏览器 / 设备；再交叉比对时区、语言与 IP 所在地是否矛盾。
+- **IP info**: the exit IP Claude sees, with its region, whether it is a native IP, the network type (home broadband, business line, datacenter, mobile network and so on), ASN, ISP and location; and risk flags such as VPN, proxy, Tor, abuse reports and a risk score. proxycheck.io and ipapi.is are queried side by side.
+- **Exits**: which exit claude.ai, api.anthropic.com, sites inside China, WebRTC and the DNS resolvers each go through, compared in one table. It also checks whether Claude traffic goes through the proxy, whether 8 Anthropic domains share one exit, and whether the exit IP changes within 10 seconds.
+- **Leaks**: one card per WebRTC STUN server and per DNS resolver, showing whether any of them bypasses the proxy and exposes a Chinese IP or a Chinese resolver. Each can be re-run on its own.
+- **Availability**: latency to claude.ai and api.anthropic.com, and Claude's official service status. Can be re-run on its own.
+- **Environment fingerprint**: system time zone, browser language, region format, Chinese fonts, and Chinese browsers or devices; then a cross-check of whether the time zone and language contradict where the IP is.
 
-IP 默认完整显示，右上角「显示 IP」可以关掉打码，方便截图求助。
+IPs are shown in full by default. Turn off the 显示 IP (show IP) switch at the top right to mask them before taking a screenshot to ask for help.
 
-## 问卷与数据汇总
+## Survey and data summary
 
-- **填问卷**：问卷分五步（账号状态、账号来历、网络环境、使用习惯、确认提交），大部分是选择题。网络环境一步可以选「用检测站自动获取」，粘贴检测站的「结果码」，免得手填；结果码只含检测结论、不含任何 IP，IP 属性带检测站签名，问卷站能确认没被改过。
-- **之后更新**：提交后会给一个管理链接，账号后来被封或申诉恢复了，可以回来更新状态，也可以整份删除。问卷加了新题时，已提交的问卷可以选择补答。
-- **看数据汇总**：问卷站的「数据汇总」页用一张散点图把问卷按「使用环境干不干净」「用法有没有违规」分进四个象限，一个点代表一份问卷；下面分账号情况、网络环境、使用习惯三块，比较各个选项的被封占比。样本少的数字会标「低样本」，不藏也不夸大。
+- **Filling it in**: five steps (account status, where the account came from, network environment, usage habits, confirm and submit), mostly multiple choice. In the network step you can take the answers from the detector: paste its 结果码 (result code) instead of filling them in by hand. The result code holds only the detector's verdicts and no IP; the IP attributes carry the detector's signature, so the survey can confirm they were not changed.
+- **Updating later**: after submitting you get a management link. If the account is banned later or restored on appeal, come back and update its status, or delete the whole response. When questions are added, responses already submitted can answer them too.
+- **Reading the data**: the survey's 数据汇总 (data summary) page plots responses in four quadrants, by whether the environment is clean and whether the usage breaks the rules, one dot per response. Below it, sections on the account, the network environment and usage habits compare the share of banned accounts for each option. Numbers from small samples are marked 低样本 (low sample): not hidden, not overstated.
 
-## 隐私原则
+## Privacy
 
-- 国内出口 IP（你的真实宽带 IP）只在你的浏览器里显示，不会发往任何服务器
-- 检测站服务器只收到用于查询属性的 Claude 出口 IP，缓存 key 用加盐哈希、24 小时过期，不记访问日志
-- 环境指纹全部在本地计算，不上传；结果码在浏览器里拼装，不含任何 IP，只有你自己粘贴进问卷它才会离开设备
-- 问卷站不读取、不保存 IP，不收集邮箱和账号；数据汇总只下发各组份数，看不到任何一份问卷的答案
-- 没有统计、广告或追踪脚本，不从 CDN 加载脚本和字体；浏览器会访问哪些第三方服务，两站的隐私页都逐个列明
+- Your Chinese exit IP (your real broadband IP) is only shown in your browser and never sent to any server.
+- The detector's server only receives the Claude exit IP, to look up its attributes. The cache key is a salted hash that expires after 24 hours, and there are no access logs.
+- The environment fingerprint is computed locally and not uploaded. The result code is put together in the browser and holds no IP; it only leaves your device if you paste it into the survey yourself.
+- The survey does not read or store IPs, and collects no email or account. The data summary only sends counts per group; no single response's answers can be seen.
+- No analytics, ads or tracking scripts, and no scripts or fonts from a CDN. The privacy pages of both sites list every third-party service the browser contacts.
 
-## 致谢
+## Credits
 
-- [MyIP](https://github.com/jason5ng32/MyIP)（MIT）— IP / WebRTC / DNS 泄露检测思路
-- [flag-icons](https://github.com/lipis/flag-icons)（MIT）— 国旗图标
-- [APNIC](https://www.apnic.net) 分配数据 — 中国大陆 IP 段
+- [MyIP](https://github.com/jason5ng32/MyIP) (MIT): the approach to IP, WebRTC and DNS leak checks
+- [flag-icons](https://github.com/lipis/flag-icons) (MIT): flag icons
+- [APNIC](https://www.apnic.net) delegation data: IP ranges of mainland China
 
 ## License
 
 [AGPL-3.0](./LICENSE)
 
-## 历史
-已发布版本见 [Releases](https://github.com/Nooobhh/claude-analysis/releases)，更早的见 [CHANGELOG](https://github.com/Nooobhh/claude-analysis/blob/bb63685e7d6da871f3737286a921aa342c19d120/CHANGELOG.md)。
+## History
+
+Release notes are in [Releases](https://github.com/Nooobhh/claude-analysis/releases); earlier versions are in the [CHANGELOG](https://github.com/Nooobhh/claude-analysis/blob/bb63685e7d6da871f3737286a921aa342c19d120/CHANGELOG.md) (Chinese).
