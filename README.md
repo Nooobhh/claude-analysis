@@ -58,4 +58,4 @@ IP 默认完整显示，右上角「显示 IP」可以关掉打码，方便截�
 [AGPL-3.0](./LICENSE)
 
 ## 历史
-进度路线见 [ROADMAP.md](./ROADMAP.md)，已发布版本见 [CHANGELOG.md](./CHANGELOG.md)。
+已发布版本见 [Releases](https://github.com/Nooobhh/claude-analysis/releases)，更早的见 [CHANGELOG](https://github.com/Nooobhh/claude-analysis/blob/bb63685e7d6da871f3737286a921aa342c19d120/CHANGELOG.md)。
